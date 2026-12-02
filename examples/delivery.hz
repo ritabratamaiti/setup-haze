@@ -1,0 +1,6 @@
+system Delivery {
+  var done : Bool := false
+  step { if not done { done := flip(0.9) } }
+}
+claim target : Delivery |= eventually[2] done with prob >= 0.99
+#prob Delivery |= eventually[2] done

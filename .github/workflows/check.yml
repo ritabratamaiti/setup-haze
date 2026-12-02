@@ -1,0 +1,19 @@
+name: Install and check a model
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          version: v0.1.0
+          files: examples/delivery.hz
+      - run: |
+          haze --json examples/delivery.hz | jq -se 'any(.[]; .kind == "prob" and .belief == "99/100" and .plausibility == "99/100")'
+          printf 'theorem impossible : false\n' > "$RUNNER_TEMP/rejected.hz"
+          status=0
+          haze "$RUNNER_TEMP/rejected.hz" || status=$?
+          test "$status" = 1
